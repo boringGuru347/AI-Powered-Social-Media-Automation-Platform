@@ -5,6 +5,7 @@ import postRoutes from './routes/postRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import integrationRoutes from "./routes/integrationRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -14,6 +15,7 @@ app.use('/api/posts', postRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/generate', aiRoutes);
 app.use("/api/integrations", integrationRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 app.get('/', (req, res) => {
     res.send('Hello World!');
 });

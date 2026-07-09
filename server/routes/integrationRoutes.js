@@ -15,7 +15,10 @@ router.get("/discord", protect, (req, res) => {
   });
 
   const url = `https://discord.com/oauth2/authorize?${params.toString()}`;
-  res.redirect(url);
+
+  res.status(200).json({
+    url,
+  });
 });
 
 router.get("/discord/callback", async (req, res) => {
@@ -37,7 +40,7 @@ router.get("/discord/callback", async (req, res) => {
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
         },
-      }
+      },
     );
 
     const webhook = response.data.webhook;
@@ -67,12 +70,73 @@ router.get("/discord/callback", async (req, res) => {
 
     await integration.save();
 
-    res.send("Discord connected successfully.");
+    res.redirect("http://localhost:5173/integrations");
     // Later:
     // res.redirect("http://localhost:5173/integrations?success=discord");
   } catch (error) {
     console.error(error.response?.data || error);
     res.status(500).send("OAuth Failed");
+  }
+});
+
+router.post('/telegram', protect, async (req, res) => {
+  const { channelName, botToken, chatId } = req.body;
+  const userId = req.user._id;
+
+  if (!channelName || !botToken || !chatId) {
+    return res.status(400).json({
+      message: "Missing required fields",
+    });
+  }
+
+  try {
+    const response = await axios.get(
+      `https://api.telegram.org/bot${botToken}/getMe`,
+    );
+
+    const bot = response.data.result;
+
+    const integration = new Integration({
+      userId,
+      platform: "telegram",
+      name: channelName,
+      credentials: {
+        botToken,
+        chatId,
+        botId: bot.id,
+        botUsername: bot.username,
+        botName: bot.first_name,
+      },
+    });
+
+    await integration.save();
+
+    res.status(201).json({
+      message: "Telegram integration added successfully",
+      integration,
+    });
+  } catch (error) {
+    console.error(error.response?.data || error);
+
+    res.status(400).json({
+      message: "Invalid Telegram Bot Token",
+    });
+  }
+});
+
+router.get("/all", protect, async (req, res) => {
+  try {
+    const integrations = await Integration.find({
+      userId: req.user._id,
+    });
+
+    res.status(200).json(integrations);
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      message: "Server Error",
+    });
   }
 });
 

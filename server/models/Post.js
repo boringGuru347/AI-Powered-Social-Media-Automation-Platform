@@ -4,18 +4,17 @@ const postSchema = new mongoose.Schema(
   {
     integrationId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Integration',
+      ref: "Integration",
       required: true,
     },
     userId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true
-    },
-    platform: {
-      type: String,
-      enum: ['discord', 'telegram'],
+      ref: "User",
       required: true,
+    },
+    jobId: {
+      type: String,
+      default: null,
     },
     prompt: {
       type: String,
@@ -42,7 +41,7 @@ const postSchema = new mongoose.Schema(
     ],
     status: {
       type: String,
-      enum: ["draft", "scheduled", "published", "failed"],
+      enum: ["draft", "scheduled", "processing", "published", "failed"],
       default: "draft",
     },
     scheduleTime: {
