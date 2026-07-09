@@ -6,7 +6,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { getDashboardStats } from "@/services/dashboardService";
 import {
   FileText,
@@ -16,6 +15,10 @@ import {
   FilePen,
   Plug,
 } from "lucide-react";
+import { toast } from "sonner";
+
+const getErrorMessage = (error, fallback) =>
+  error?.response?.data?.message ?? fallback;
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
@@ -26,6 +29,7 @@ export default function Dashboard() {
         const data = await getDashboardStats();
         setStats(data);
       } catch (error) {
+        toast.error(getErrorMessage(error, "Failed to load dashboard."));
         console.error(error);
       }
     }
@@ -34,7 +38,11 @@ export default function Dashboard() {
   }, []);
 
   if (!stats) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex h-40 items-center justify-center text-muted-foreground">
+        Loading dashboard...
+      </div>
+    );
   }
 
   const cards = [
@@ -78,25 +86,19 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      {/* Hero */}
-      <div className="flex flex-col gap-3">
-        <Badge className="w-fit" variant="secondary">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">
           Dashboard
-        </Badge>
+        </h1>
 
-        <div>
-          <h1 className="text-4xl font-bold tracking-tight">
-            Welcome back
-          </h1>
-
-          <p className="mt-2 text-muted-foreground">
-            Monitor your publishing activity, track scheduled posts,
-            and manage your connected social platforms.
-          </p>
-        </div>
+        <p className="mt-2 text-muted-foreground">
+          Monitor your content pipeline, publishing status and connected
+          integrations.
+        </p>
       </div>
 
-      {/* Statistics */}
+      {/* Stats */}
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => {
           const Icon = card.icon;
@@ -104,9 +106,9 @@ export default function Dashboard() {
           return (
             <Card
               key={card.title}
-              className="transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+              className="transition-all duration-200 hover:-translate-y-1 hover:border-primary/40"
             >
-              <CardHeader className="flex flex-row items-start justify-between space-y-0">
+              <CardHeader className="flex flex-row items-start justify-between pb-4">
                 <div>
                   <CardTitle className="text-base">
                     {card.title}
@@ -117,15 +119,21 @@ export default function Dashboard() {
                   </CardDescription>
                 </div>
 
-                <div className="rounded-xl border bg-muted p-2">
-                  <Icon className="h-5 w-5 text-muted-foreground" />
+                <div className="rounded-xl bg-primary/10 p-3">
+                  <Icon className="h-5 w-5 text-primary" />
                 </div>
               </CardHeader>
 
               <CardContent>
-                <p className="text-4xl font-bold tracking-tight">
-                  {card.value}
-                </p>
+                <div className="flex items-end justify-between">
+                  <p className="text-4xl font-bold tracking-tight">
+                    {card.value}
+                  </p>
+
+                  <span className="text-xs text-muted-foreground">
+                    Overview
+                  </span>
+                </div>
               </CardContent>
             </Card>
           );

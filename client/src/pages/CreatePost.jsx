@@ -1,14 +1,4 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import PublishCard from "@/components/create-post/PublishCard";
 import { useState } from "react";
 import { useEffect } from "react";
 import { getIntegrations } from "@/services/integrationService";
@@ -16,7 +6,13 @@ import { uploadMedia } from "@/services/uploadService.js";
 import { createPost } from "@/services/postService.js";
 import { generatePost } from "@/services/aiService.js";
 import { useNavigate } from "react-router-dom";
+import ContentCard from "@/components/create-post/ContentCard";
+import ImageUploadCard from "@/components/create-post/ImageUploadCard";
+import VideoUploadCard from "@/components/create-post/VideoUploadCard";
+import { toast } from "sonner";
 
+const getErrorMessage = (error, fallback) =>
+  error?.response?.data?.message ?? fallback;
 export default function CreatePost() {
   const [integrationId, setIntegrationId] = useState(undefined);
   const [title, setTitle] = useState("");
@@ -37,7 +33,9 @@ export default function CreatePost() {
         const data = await getIntegrations();
         setIntegrations(data);
       } catch (error) {
-        alert("Failed to load integrations.");
+        toast.error(
+          getErrorMessage(error, "Failed to load integrations."),
+        );
         console.error(error);
       } finally {
         setIsLoadingIntegrations(false);
@@ -76,11 +74,12 @@ export default function CreatePost() {
   }
   async function handleGenerateAI() {
     if (!integrationId) {
-      alert("Please select an integration first.");
+      toast.warning("Please select an integration first.");
       return;
     }
 
     if (!prompt.trim()) {
+      toast.warning("AI prompt is required.");
       return;
     }
 
@@ -91,6 +90,11 @@ export default function CreatePost() {
         (integration) => integration._id === integrationId,
       );
 
+      if (!selectedIntegration) {
+        toast.warning("Please select an integration.");
+        return;
+      }
+
       const data = await generatePost({
         prompt,
         platform: selectedIntegration.platform,
@@ -98,31 +102,34 @@ export default function CreatePost() {
 
       setTitle(data.title);
       setTextContent(data.textContent);
+      toast.success("AI content generated successfully.");
     } catch (error) {
       console.error(error);
-      alert("Failed to generate AI content.");
+      toast.error(
+        getErrorMessage(error, "Failed to generate AI content."),
+      );
     } finally {
       setIsGenerating(false);
     }
   }
   async function handleSubmit() {
     if (!integrationId) {
-      alert("Please select an integration.");
+      toast.warning("Please select an integration.");
       return;
     }
 
     if (!title.trim()) {
-      alert("Title is required.");
+      toast.warning("Title is required.");
       return;
     }
 
     if (!textContent.trim()) {
-      alert("Post content is required.");
+      toast.warning("Post content is required.");
       return;
     }
 
     if (scheduleTime && new Date(scheduleTime) <= new Date()) {
-      alert("Schedule time must be in the future.");
+      toast.warning("Schedule time must be in the future.");
       return;
     }
     setIsCreating(true);
@@ -143,7 +150,7 @@ export default function CreatePost() {
       };
 
       const response = await createPost(payload);
-      alert("Post created successfully.");
+      toast.success("Post created successfully.");
       setIntegrationId(undefined);
       setTitle("");
       setPrompt("");
@@ -154,7 +161,7 @@ export default function CreatePost() {
       navigate("/posts");
       console.log(response);
     } catch (error) {
-      alert("Failed to create post.");
+      toast.error(getErrorMessage(error, "Failed to create post."));
       console.error(error);
     } finally {
       setIsCreating(false);
@@ -162,117 +169,40 @@ export default function CreatePost() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <h1 className="mb-8 text-3xl font-bold">Create Post</h1>
-
-      <div className="space-y-6">
+    <div className="px-2">
+      <div className="grid gap-6 lg:grid-cols-3">
         {/* Integration */}
-        <div className="space-y-2">
-          <Label>Integration</Label>
+        <ContentCard
+          title={title}
+          setTitle={setTitle}
+          prompt={prompt}
+          setPrompt={setPrompt}
+          textContent={textContent}
+          setTextContent={setTextContent}
+          handleGenerateAI={handleGenerateAI}
+          isGenerating={isGenerating}
+          isCreating={isCreating}
+          integrations={integrations}
+        />
+        <PublishCard
+          integrationId={integrationId}
+          setIntegrationId={setIntegrationId}
+          integrations={integrations}
+          isLoadingIntegrations={isLoadingIntegrations}
+          scheduleTime={scheduleTime}
+          setScheduleTime={setScheduleTime}
+          handleSubmit={handleSubmit}
+          isCreating={isCreating}
+        />
+        <div className="lg:col-span-3 mt-2">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <ImageUploadCard images={images} setImages={setImages} />
 
-          <Select
-            value={integrationId}
-            onValueChange={setIntegrationId}
-            placeholder={
-              isLoadingIntegrations
-                ? "Loading integrations..."
-                : "Select an integration"
-            }
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select an integration" />
-            </SelectTrigger>
-
-            <SelectContent>
-              {integrations.map((integration) => (
-                <SelectItem key={integration._id} value={integration._id}>
-                  {integration.name} ({integration.platform})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Title */}
-        <div className="space-y-2">
-          <Label>Title</Label>
-
-          <Input
-            placeholder="Enter title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </div>
-
-        {/* AI Prompt */}
-        <div className="space-y-2">
-          <Label>AI Prompt</Label>
-
-          <Textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-          />
-        </div>
-
-        {/* Post Content */}
-        <div className="space-y-2">
-          <Label>Post Content</Label>
-
-          <Textarea
-            value={textContent}
-            onChange={(e) => setTextContent(e.target.value)}
-          />
-        </div>
-
-        {/* Schedule */}
-        <div className="space-y-2">
-          <Label>Schedule Time</Label>
-
-          <Input
-            type="datetime-local"
-            value={scheduleTime}
-            onChange={(e) => setScheduleTime(e.target.value)}
-          />
-        </div>
-
-        {/* Images */}
-        <div className="space-y-2">
-          <Label>Images</Label>
-
-          <Input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={(e) => setImages([...e.target.files])}
-          />
-        </div>
-
-        {/* Videos */}
-        <div className="space-y-2">
-          <Label>Videos</Label>
-
-          <Input
-            type="file"
-            accept="video/*"
-            multiple
-            onChange={(e) => setVideos([...e.target.files])}
-          />
+            <VideoUploadCard videos={videos} setVideos={setVideos} />
+          </div>
         </div>
 
         {/* Buttons */}
-        <div className="flex gap-4">
-          <Button
-            variant="outline"
-            onClick={handleGenerateAI}
-            disabled={isGenerating || isCreating || integrations.length === 0}
-          >
-            {isGenerating ? "Generating..." : "Generate with AI"}
-          </Button>
-
-          <Button onClick={handleSubmit} disabled={isCreating}>
-            {isCreating ? "Creating..." : "Create Post"}
-          </Button>
-        </div>
       </div>
     </div>
   );

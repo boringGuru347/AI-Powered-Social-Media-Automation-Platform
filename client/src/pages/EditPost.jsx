@@ -8,6 +8,10 @@ import { uploadMedia } from "@/services/uploadService.js";
 import { getPostById, updatePost } from "@/services/postService.js";
 import { generatePost } from "@/services/aiService.js";
 import { useParams } from "react-router-dom";
+import { toast } from "sonner";
+
+const getErrorMessage = (error, fallback) =>
+  error?.response?.data?.message ?? fallback;
 
 export default function EditPost() {
   const [platform, setPlatform] = useState("");
@@ -21,9 +25,20 @@ export default function EditPost() {
   const { postId } = useParams();
   const [existingImages, setExistingImages] = useState([]);
   const [existingVideos, setExistingVideos] = useState([]);
-
+  
   const [deleteImages, setDeleteImages] = useState([]);
   const [deleteVideos, setDeleteVideos] = useState([]);
+  function formatDateTimeLocal(date) {
+    const d = new Date(date);
+
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    const hours = String(d.getHours()).padStart(2, "0");
+    const minutes = String(d.getMinutes()).padStart(2, "0");
+
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
   useEffect(() => {
     async function loadData() {
       try {
@@ -42,23 +57,13 @@ export default function EditPost() {
             : "",
         );
       } catch (error) {
+        toast.error(getErrorMessage(error, "Failed to load post."));
         console.error(error);
       }
     }
 
     loadData();
   }, [postId]);
-  function formatDateTimeLocal(date) {
-    const d = new Date(date);
-
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    const hours = String(d.getHours()).padStart(2, "0");
-    const minutes = String(d.getMinutes()).padStart(2, "0");
-
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
-  }
   async function uploadImages() {
     const uploadedImages = [];
 
@@ -88,7 +93,10 @@ export default function EditPost() {
     return uploadedVideos;
   }
   async function handleGenerateAI() {
-    if (!prompt.trim()) return;
+    if (!prompt.trim()) {
+      toast.warning("AI prompt is required.");
+      return;
+    }
 
     try {
       setIsGenerating(true);
@@ -100,9 +108,12 @@ export default function EditPost() {
 
       setTitle(data.title);
       setTextContent(data.textContent);
+      toast.success("AI content generated successfully.");
     } catch (error) {
       console.error(error);
-      alert("Failed to generate AI content.");
+      toast.error(
+        getErrorMessage(error, "Failed to generate AI content."),
+      );
     } finally {
       setIsGenerating(false);
     }
@@ -141,8 +152,10 @@ export default function EditPost() {
         deleteVideos,
       });
 
+      toast.success("Post updated successfully.");
       console.log(response);
     } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to update post."));
       console.error(error);
     }
   }

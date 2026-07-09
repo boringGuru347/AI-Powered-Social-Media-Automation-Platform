@@ -1,83 +1,166 @@
-import api from "@/api/api";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Sparkles } from "lucide-react";
+import { GoogleLogin } from "@react-oauth/google";
+import { toast } from "sonner";
+
+import { login, googleLogin } from "@/services/authService";
+import { useAuth } from "@/context/AuthContext";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
-import { login } from "@/services/authService.js";
-import { useAuth } from "@/context/AuthContext";
-import { GoogleLogin } from "@react-oauth/google";
-import { googleLogin } from "@/services/authService";
-import { useNavigate } from "react-router-dom";
-// console.log(api.defaults.baseURL);
+
+const getErrorMessage = (error, fallback) =>
+  error?.response?.data?.message ?? fallback;
 
 const Login = () => {
   const navigate = useNavigate();
-  const { saveToken } = useAuth();
+  const { saveAuth } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const handleLogin = async (email, password) => {
+  const [showPassword, setShowPassword] = useState(false);
+
+  async function handleLogin() {
     try {
       const data = await login(email, password);
-      saveToken(data.token);
+      saveAuth(data.token, data.user);
       navigate("/dashboard");
+      toast.success("Signed in successfully.");
     } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to sign in."));
       console.error(error);
     }
-  };
+  }
+
   async function handleGoogleLogin(credentialResponse) {
     try {
       const data = await googleLogin(credentialResponse.credential);
 
-      saveToken(data.token);
-
+      saveAuth(data.token, data.user);
       navigate("/dashboard");
+      toast.success("Google authentication successful.");
     } catch (error) {
+      toast.error(
+        getErrorMessage(error, "Failed to sign in with Google."),
+      );
       console.error(error);
     }
   }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Login</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label>Email</Label>
-            <Input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+    <div className="grid min-h-screen bg-background lg:grid-cols-2">
+      {/* Left Section */}
+      <div className="relative hidden overflow-hidden bg-linear-to-br from-indigo-700 via-indigo-800 to-slate-950 lg:flex">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.12),transparent_35%)]" />
+
+        <div className="relative z-10 flex max-w-lg flex-col justify-center px-16 text-white">
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 backdrop-blur">
+            <Sparkles className="h-7 w-7" />
           </div>
 
-          <div className="space-y-2">
-            <Label>Password</Label>
-            <Input
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          <Button
-            className="w-full"
-            onClick={() => handleLogin(email, password)}
-          >
-            Login
-          </Button>
-          <div className="flex justify-center">
-            <GoogleLogin
-              onSuccess={handleGoogleLogin}
-              onError={() => {
-                console.error("Google Login Failed");
-              }}
-            />
-          </div>
-        </CardContent>
-      </Card>
+          <h1 className="text-5xl font-bold leading-tight">
+            Speedy
+          </h1>
+
+          <p className="mt-6 text-lg leading-8 text-indigo-100">
+            Generate AI-powered content, connect your social platforms,
+            schedule posts and automate publishing from one dashboard.
+          </p>
+        </div>
+      </div>
+
+      {/* Right Section */}
+      <div className="flex items-center justify-center p-6">
+        <Card className="w-full max-w-md border-border/60 shadow-lg">
+          <CardHeader className="space-y-2 text-center">
+            <CardTitle className="text-3xl font-bold">
+              Welcome Back
+            </CardTitle>
+
+            <p className="text-sm text-muted-foreground">
+              Sign in to continue managing your AI-powered social media.
+            </p>
+          </CardHeader>
+
+          <CardContent className="space-y-5">
+            <div className="space-y-2">
+              <Label>Email</Label>
+
+              <Input
+                type="email"
+                placeholder="john@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Password</Label>
+
+              <div className="relative">
+                <Input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pr-10"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <Button className="w-full" onClick={handleLogin}>
+              Sign In
+            </Button>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground">
+                  Or
+                </span>
+              </div>
+            </div>
+
+            <div className="flex justify-center">
+              <GoogleLogin
+                onSuccess={handleGoogleLogin}
+                onError={() => {
+                  toast.error("Failed to sign in with Google.");
+                  console.error("Google Login Failed");
+                }}
+              />
+            </div>
+
+            <p className="text-center text-sm text-muted-foreground">
+              Don't have an account?{" "}
+              <Link
+                to="/register"
+                className="font-medium text-primary hover:underline"
+              >
+                Create Account
+              </Link>
+            </p>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };

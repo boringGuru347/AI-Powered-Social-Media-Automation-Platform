@@ -24,7 +24,16 @@ router.post("/register", async (req, res) => {
     user = new User({ name: name, email: email, password: hashedPassword });
     await user.save();
     const Createdtoken = createJWTToken(user);
-    res.status(201).json({ message: "Registered", token: Createdtoken });
+    return res.status(201).json({
+      message: "Registered",
+      token: Createdtoken,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+      },
+    });
   } catch (error) {
     console.log(error);
     res.status(500).send("Server Error");
@@ -52,6 +61,7 @@ router.post("/login", async (req, res) => {
           id: user._id,
           name: user.name,
           email: user.email,
+          avatar: user.avatar,
         },
         token: Createdtoken,
       });
@@ -93,9 +103,16 @@ router.post("/google", async (req, res) => {
     }
 
     const token = createJWTToken(user);
-    res.status(200).json({token, user});
-  } 
-  catch (error) {
+    return res.status(200).json({
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+      },
+    });
+  } catch (error) {
     console.error(error);
 
     res.status(401).json({

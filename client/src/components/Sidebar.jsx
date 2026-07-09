@@ -1,16 +1,16 @@
-
 import { NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  LayoutDashboard,
-  FileText,
-  SquarePen,
-  Plug,
-  LogOut,
-  Sparkles,
-} from "lucide-react";
-
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { LayoutDashboard, FileText, SquarePen, Plug } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 const links = [
   {
     name: "Dashboard",
@@ -35,33 +35,49 @@ const links = [
 ];
 
 export default function Sidebar() {
+  const { user, saveAuth } = useAuth();
+  const navigate = useNavigate();
+  function handleLogout() {
+    saveAuth(null, null);
+    navigate("/");
+    toast.success("Logged out successfully.");
+  }
   return (
-    <aside className="flex h-full w-72 flex-col border-r bg-background">
-      {/* Brand */}
-      <div className="px-6 py-8">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border bg-primary text-primary-foreground shadow-sm">
-            <Sparkles className="h-5 w-5" />
-          </div>
+    <aside className="sticky top-0 flex h-screen w-64 flex-col bg-background">
+      {/* Profile */}
+      {/* User Profile */}
+      <div className="p-4">
+        <DropdownMenu>
+          <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-xl border bg-muted/40 p-3 text-left transition-colors hover:bg-muted">
+            <Avatar className="h-11 w-11">
+              <AvatarImage src={user?.avatar} alt={user?.name} />
 
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight">
-              Social Publisher
-            </h2>
+              <AvatarFallback>
+                {user?.name?.charAt(0).toUpperCase() || "U"}
+              </AvatarFallback>
+            </Avatar>
 
-            <p className="text-sm text-muted-foreground">
-              AI Automation Platform
-            </p>
-          </div>
-        </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">
+                {user?.name || "User"}
+              </p>
+
+              <p className="truncate text-xs text-muted-foreground">
+                {user?.email || ""}
+              </p>
+            </div>
+          </DropdownMenuTrigger>
+
+          <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-
-      <Separator />
 
       {/* Navigation */}
       <div className="flex-1 px-4 py-6">
         <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          Navigation
+          Workspace
         </p>
 
         <nav className="space-y-2">
@@ -73,15 +89,19 @@ export default function Sidebar() {
                 {({ isActive }) => (
                   <Button
                     variant="ghost"
-                    className={`h-11 w-full justify-start gap-3 rounded-xl transition-all duration-200 ${
+                    className={`group h-12 w-full justify-start gap-3 rounded-xl px-3 text-sm transition-all duration-200 ${
                       isActive
-                        ? "bg-muted font-medium text-foreground shadow-sm"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        ? "bg-primary text-primary-foreground shadow-md hover:bg-primary"
+                        : "text-foreground/85 hover:bg-muted hover:text-foreground"
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon
+                      className={`h-5 w-5 transition-transform duration-200 ${
+                        isActive ? "" : "group-hover:scale-110"
+                      }`}
+                    />
 
-                    <span>{link.name}</span>
+                    <span className="font-medium">{link.name}</span>
                   </Button>
                 )}
               </NavLink>
@@ -89,30 +109,6 @@ export default function Sidebar() {
           })}
         </nav>
       </div>
-
-      <Separator />
-
-      {/* Footer */}
-      <div className="p-4">
-        <div className="mb-4 rounded-xl border bg-muted/40 p-4">
-          <p className="text-sm font-medium">
-            AI Social Publisher
-          </p>
-
-          <p className="mt-1 text-xs text-muted-foreground">
-            Manage, schedule and automate all your social media posts from one dashboard.
-          </p>
-        </div>
-
-        <Button
-          variant="ghost"
-          className="h-11 w-full justify-start gap-3 rounded-xl text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-        >
-          <LogOut className="h-4 w-4" />
-          Logout
-        </Button>
-      </div>
     </aside>
   );
 }
-
