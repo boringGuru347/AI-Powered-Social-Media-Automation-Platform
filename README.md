@@ -1,215 +1,88 @@
-# 🚀 AI Social Media Publishing Platform
+# 🚀 AI-Powered Social Media Automation
 
-An AI-powered social media automation platform that enables users to generate content with AI, upload media, schedule posts, and publish them across multiple social media platforms from a single dashboard.
+An AI-powered social media automation platform that allows users to generate content using AI, upload images and videos, schedule posts, and automatically publish them across multiple social media platforms from a single dashboard. The application combines AI-assisted content creation, media management, scheduling, and platform integrations into a unified workflow while handling authentication, cloud storage, and background job processing.
 
-The platform combines AI-assisted content generation, media management, scheduling, and platform integrations into one streamlined workflow.
+## Live Demo
 
----
-
-# Features
-
-## Authentication
-
-- JWT Authentication
-- Secure Password Hashing (bcrypt)
-- Google OAuth Login
-- Protected Routes
-- Persistent User Sessions
+🔗 https://ai-powered-social-media-automation.vercel.app/
 
 ---
 
-## AI Content Generation
+## Features
 
-- AI-generated post titles
-- AI-generated captions/content
-- Platform-aware content generation
-- Prompt-based content creation
-
----
-
-## Media Management
-
-- Upload Images
-- Upload Videos
-- Cloudinary Storage
-- Multiple Image Support
-- Multiple Video Support
-- Image Preview
-- Video Preview
-- Remove Uploaded Media
+- JWT Authentication & Google OAuth
+- AI-powered post generation
+- Image & video uploads using Cloudinary
+- Create, edit, delete, and schedule posts
+- Automatic publishing using BullMQ & Redis
+- Discord OAuth integration
+- Telegram Bot integration
+- Responsive dashboard built with React and shadcn/ui
 
 ---
 
-## Post Management
+## Project Architecture
 
-- Create Posts
-- Edit Posts
-- Delete Posts
-- Draft Support
-- Schedule Posts
-- Immediate Publishing
-- Search Posts
-- Filter by Status
-
-Supported statuses:
-
-- Draft
-- Scheduled
-- Published
-- Failed
-
----
-
-## Social Media Integrations
-
-### Discord
-
-- Discord OAuth 2.0
-- Server Authorization
-- Channel Selection
-- Automatic Publishing
-
-### Telegram
-
-- Telegram Bot API
-- Bot Integration
-- Channel Publishing
+```
+React + Vite
+      │
+      │ Axios + JWT
+      ▼
+Node.js + Express
+      │
+      ├── MongoDB (Data Storage)
+      ├── Cloudinary (Media Storage)
+      ├── OpenRouter AI (Content Generation)
+      ├── BullMQ + Redis (Background Scheduling)
+      ├── Discord API
+      └── Telegram Bot API
+```
 
 ---
 
-## Dashboard
+## Tech Stack
 
-- Total Posts
-- Scheduled Posts
-- Published Posts
-- Failed Posts
-- Draft Posts
-- Connected Integrations
-
----
-
-## User Interface
-
-- Modern Dashboard
-- Responsive Design
-- shadcn/ui Components
-- Tailwind CSS
-- Toast Notifications
-- Confirmation Dialogs
-- Search & Filters
-
----
-
-# Tech Stack
-
-## Frontend
+### Frontend
 
 - React
 - Vite
 - Tailwind CSS
 - shadcn/ui
-- Axios
 - React Router
-- Google OAuth
-- Lucide Icons
+- Axios
 
----
-
-## Backend
+### Backend
 
 - Node.js
 - Express.js
 - MongoDB
 - Mongoose
 - JWT
-- bcrypt
-- Multer
 - BullMQ
 - Redis
+- Multer
 
----
-
-## AI & Cloud Services
+### Services
 
 - OpenRouter AI
 - Cloudinary
 - Google OAuth
 - Discord OAuth 2.0
-- Discord Webhooks
 - Telegram Bot API
 
 ---
 
-# Project Structure
+## Installation
 
-```
-AI-Social-Publisher/
-│
-├── client/
-│   ├── src/
-│   │   ├── api/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── layouts/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── App.jsx
-│   │
-│   └── package.json
-│
-├── server/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── services/
-│   ├── workers/
-│   ├── utils/
-│   ├── app.js
-│   └── server.js
-│
-└── README.md
-```
-
----
-
-# Architecture
-
-```
-React Frontend
-       │
-       │ Axios + JWT
-       ▼
-Express API
-       │
-       ├──────── MongoDB
-       │
-       ├──────── Cloudinary
-       │
-       ├──────── OpenRouter AI
-       │
-       ├──────── Discord API
-       │
-       ├──────── Telegram Bot API
-       │
-       └──────── BullMQ + Redis Scheduler
-```
-
----
-
-# Installation
-
-## Clone Repository
+### Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/ai-social-publisher.git
+git clone https://github.com/<your-username>/<your-repository>.git
 
-cd ai-social-publisher
+cd <your-repository>
 ```
 
----
-
-# Backend Setup
+### Backend
 
 ```bash
 cd server
@@ -219,9 +92,7 @@ npm install
 npm run dev
 ```
 
----
-
-# Frontend Setup
+### Frontend
 
 ```bash
 cd client
@@ -233,9 +104,9 @@ npm run dev
 
 ---
 
-# Environment Variables
+## Environment Variables
 
-## Server (.env)
+### Server
 
 ```env
 PORT=
@@ -261,11 +132,11 @@ DISCORD_CLIENT_SECRET=
 DISCORD_REDIRECT_URI=
 
 TELEGRAM_BOT_TOKEN=
+
+REDIS_URL=
 ```
 
----
-
-## Client (.env)
+### Client
 
 ```env
 VITE_API_URL=
@@ -275,161 +146,33 @@ VITE_GOOGLE_CLIENT_ID=
 
 ---
 
-# Workflow
+## Deployment
 
-### 1. Register/Login
-
-↓
-
-### 2. Connect Social Platform
-
-↓
-
-### 3. Generate AI Content
-
-↓
-
-### 4. Upload Images/Videos
-
-↓
-
-### 5. Schedule Post
-
-↓
-
-### 6. Publish Automatically
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** MongoDB Atlas
+- **Media Storage:** Cloudinary
+- **Job Queue:** BullMQ + Upstash Redis
 
 ---
 
-# Screenshots
-
-```
-screenshots/
-├── login.png
-├── register.png
-├── dashboard.png
-├── create-post.png
-├── posts.png
-└── integrations.png
-```
-
----
-
-# API Overview
-
-## Authentication
-
-```
-POST /api/auth/register
-
-POST /api/auth/login
-
-POST /api/auth/google
-```
-
----
-
-## Posts
-
-```
-GET    /api/posts
-
-POST   /api/posts
-
-PUT    /api/posts/:id
-
-DELETE /api/posts/:id
-```
-
----
-
-## Upload
-
-```
-POST /api/upload
-```
-
----
-
-## AI
-
-```
-POST /api/ai/generate
-```
-
----
-
-## Integrations
-
-```
-GET  /api/integrations
-
-GET  /api/integrations/discord/connect
-
-GET  /api/integrations/discord/callback
-
-POST /api/integrations/telegram
-```
-
----
-
-# Current Status
-
-| Feature | Status |
-|----------|--------|
-| JWT Authentication | ✅ |
-| Google OAuth | ✅ |
-| AI Content Generation | ✅ |
-| Cloudinary Uploads | ✅ |
-| Dashboard | ✅ |
-| CRUD Posts | ✅ |
-| Scheduling | ✅ |
-| Discord Integration | ✅ |
-| Telegram Integration | 🚧 |
-| BullMQ Scheduler | 🚧 |
-| Analytics | ⏳ |
-
----
-
-# Future Improvements
+## Future Improvements
 
 - LinkedIn Integration
-- Facebook Integration
 - Instagram Integration
+- Facebook Integration
 - X (Twitter) Integration
 - Bluesky Integration
-- Threads Integration
-- YouTube Community Posts
 - AI Image Generation
 - Analytics Dashboard
-- Team Workspaces
-- Role-Based Access Control
 - Content Calendar
 - Bulk Scheduling
-- Recurring Posts
-- Hashtag Suggestions
-- AI Tone Selection
-- Post Templates
-- Draft Collaboration
-- Email Notifications
-- Web Push Notifications
-- Dark Mode
-- Mobile Application
+- Team Workspaces
 
 ---
 
-# License
+## Author
 
-This project is licensed under the MIT License.
-
----
-
-# Author
-
-**Saarth Yawale**
-
-B.Tech Electronics & Communication Engineering  
+**Saarth Yawale**  
+B.Tech, Electronics & Communication Engineering  
 National Institute of Technology Warangal
-
----
-```
