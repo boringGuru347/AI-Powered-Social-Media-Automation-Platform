@@ -1,6 +1,6 @@
-# 🚀 AI-Powered Social Media Automation
+# 🚀 CrossPost
 
-An AI-powered social media automation platform that allows users to generate content using AI, upload images and videos, schedule posts, and automatically publish them across multiple social media platforms from a single dashboard. The application combines AI-assisted content creation, media management, scheduling, and platform integrations into a unified workflow while handling authentication, cloud storage, and background job processing.
+CrossPost is an AI-powered social media automation platform that allows users to generate text content using AI, upload images and videos, schedule posts, and automatically publish them across multiple social media platforms from a single dashboard. The application combines AI-assisted content creation, media management, scheduling, and platform integrations into a unified workflow while handling authentication, cloud storage, and background job processing.
 
 ## Live Demo
 
@@ -32,7 +32,7 @@ Node.js + Express
       │
       ├── MongoDB (Data Storage)
       ├── Cloudinary (Media Storage)
-      ├── OpenRouter AI (Content Generation)
+      ├── Gemini LLM API (Content Generation)
       ├── BullMQ + Redis (Background Scheduling)
       ├── Discord API
       └── Telegram Bot API
@@ -48,8 +48,6 @@ Node.js + Express
 - Vite
 - Tailwind CSS
 - shadcn/ui
-- React Router
-- Axios
 
 ### Backend
 
@@ -60,11 +58,10 @@ Node.js + Express
 - JWT
 - BullMQ
 - Redis
-- Multer
 
 ### Services
 
-- OpenRouter AI
+- Google Gemini API
 - Cloudinary
 - Google OAuth
 - Discord OAuth 2.0
@@ -77,9 +74,9 @@ Node.js + Express
 ### Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/<your-repository>.git
+git clone https://github.com/boringGuru347/AI-Powered-Social-Media-Automation-Platform
 
-cd <your-repository>
+cd AI-Powered-Social-Media-Automation-Platform
 ```
 
 ### Backend
@@ -115,15 +112,17 @@ MONGODB_URI=
 
 JWT_SECRET=
 
-OPENROUTER_API_KEY=
-
-GOOGLE_CLIENT_ID=
-
 CLOUDINARY_CLOUD_NAME=
 
 CLOUDINARY_API_KEY=
 
 CLOUDINARY_API_SECRET=
+
+GEMINI_API_KEY=
+
+GOOGLE_CLIENT_ID=
+
+GOOGLE_CLIENT_SECRET=
 
 DISCORD_CLIENT_ID=
 
@@ -131,9 +130,8 @@ DISCORD_CLIENT_SECRET=
 
 DISCORD_REDIRECT_URI=
 
-TELEGRAM_BOT_TOKEN=
-
 REDIS_URL=
+
 ```
 
 ### Client
@@ -162,7 +160,6 @@ VITE_GOOGLE_CLIENT_ID=
 - Instagram Integration
 - Facebook Integration
 - X (Twitter) Integration
-- Bluesky Integration
 - AI Image Generation
 - Analytics Dashboard
 - Content Calendar

@@ -5,10 +5,18 @@ export const getPosts = async () => {
   return response.data;
 };
 
-export const createPost = async (post) => {
-  const response = await api.post("/posts", post);
+export async function createPost(post, idempotencyKey) {
+  const config = {};
+
+  if (idempotencyKey) {
+    config.headers = {
+      "Idempotency-Key": idempotencyKey,
+    };
+  }
+
+  const response = await api.post("/posts", post, config);
   return response.data;
-};
+}
 
 export const updatePost = async ({
   postId,

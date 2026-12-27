@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const discordPublish = async (post, integration) => {
+async function discordPublish(post, integration){
   try {
     const embeds = [];
     for (const image of post.image) {
@@ -11,16 +11,19 @@ export const discordPublish = async (post, integration) => {
       });
     }
     let content = post.textContent || "";
-
     if (post.video.length > 0) {
       content += "\n\nVideos:\n";
       content += post.video.map((video) => video.url).join("\n");
     }
 
-    await axios.post(integration.credentials.webhookUrl, {
-      content,
-      embeds,
-    });
+    await axios.post(
+      integration.credentials.webhookUrl,
+      {
+        content,
+        embeds,
+      },
+      { timeout: 15000 },
+    );
 
     return true;
   } catch (error) {
@@ -28,3 +31,5 @@ export const discordPublish = async (post, integration) => {
     return false;
   }
 };
+
+export { discordPublish };

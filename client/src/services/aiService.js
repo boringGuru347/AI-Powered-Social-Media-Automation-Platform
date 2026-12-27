@@ -8,3 +8,13 @@ export const generatePost = async ({ prompt, platform }) => {
 
   return response.data;
 };
+
+export const generateBrandThread = async ({ articleContent, platform, topK = 5 }) => {
+  const response = await api.post("/generate/brand-thread", {
+    articleContent,
+    platform,
+    topK,
+  });
+
+  return response.data;
+};

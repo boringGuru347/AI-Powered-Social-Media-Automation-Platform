@@ -3,9 +3,14 @@ import mongoose from "mongoose";
 const postSchema = new mongoose.Schema(
   {
     integrationId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Integration",
+      type: [
+        {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Integration",
+        },
+      ],
       required: true,
+      default: [],
     },
     userId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -16,6 +21,10 @@ const postSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    posted: {
+      type: Array,
+      default: [],
+    },
     prompt: {
       type: String,
       default: "",
@@ -25,7 +34,6 @@ const postSchema = new mongoose.Schema(
     },
     textContent: {
       type: String,
-      required: true,
     },
     image: [
       {
@@ -41,8 +49,8 @@ const postSchema = new mongoose.Schema(
     ],
     status: {
       type: String,
-      enum: ["draft", "scheduled", "processing", "published", "failed"],
-      default: "draft",
+      enum: ["draft", "scheduled", "processing", "published", "failed", "partial"],
+      default: "draft"
     },
     scheduleTime: {
       type: Date,
@@ -55,10 +63,18 @@ const postSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    idempotencyKey: {
+      type: String,
+    }
   },
-  { timestamps: true },
+
+  { timestamps: true }
 );
 
+postSchema.index(
+  { userId: 1, idempotencyKey: 1 },
+  { unique: true, sparse: true }
+);
 const Post = mongoose.model("Post", postSchema);
 
 export default Post;

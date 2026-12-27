@@ -4,11 +4,11 @@ dotenv.config();
 import app from "./app.js";
 import connectDB from "./config/db.js";
 import "./config/redis.js";
-import publishQueue from "./queues/publishQueue.js";
 import "./workers/publishWorker.js";
 
 
 connectDB();
-app.listen(process.env.PORT, () => {
-  console.log(`Server is running on http://localhost:${process.env.PORT}`);
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
 });

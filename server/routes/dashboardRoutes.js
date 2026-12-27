@@ -5,25 +5,15 @@ import Integration from "../models/Integration.js";
 
 const router = express.Router();
 
-router.get("/stats", protect, async (req, res) => {
+async function handleDashboard(req, res) {
   try {
     const userId = req.user._id;
-
-    const [
-      totalPosts,
-      scheduled,
-      published,
-      failed,
-      draft,
-      connectedIntegrations,
-    ] = await Promise.all([
-      Post.countDocuments({ userId }),
-      Post.countDocuments({ userId, status: "scheduled" }),
-      Post.countDocuments({ userId, status: "published" }),
-      Post.countDocuments({ userId, status: "failed" }),
-      Post.countDocuments({ userId, status: "draft" }),
-      Integration.countDocuments({ userId }),
-    ]);
+    const totalPosts = await Post.countDocuments({ userId });
+    const scheduled = await Post.countDocuments({ userId, status: "scheduled" });
+    const published = await Post.countDocuments({ userId, status: "published" });
+    const failed = await Post.countDocuments({ userId, status: "failed" });
+    const draft = await Post.countDocuments({ userId, status: "draft" });
+    const connectedIntegrations = await Integration.countDocuments({ userId });
 
     res.status(200).json({
       totalPosts,
@@ -33,6 +23,7 @@ router.get("/stats", protect, async (req, res) => {
       draft,
       connectedIntegrations,
     });
+
   } catch (error) {
     console.error(error);
 
@@ -40,6 +31,8 @@ router.get("/stats", protect, async (req, res) => {
       message: "Server Error",
     });
   }
-});
+}
+
+router.get("/stats", protect, handleDashboard);
 
 export default router;

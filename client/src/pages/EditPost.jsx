@@ -1,11 +1,13 @@
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
-import { useEffect } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useState, useEffect } from "react";
 import { uploadMedia } from "@/services/uploadService.js";
 import { getPostById, updatePost } from "@/services/postService.js";
+import { getIntegrations } from "@/services/integrationService.js";
 import { generatePost } from "@/services/aiService.js";
 import { useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -14,7 +16,8 @@ const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message ?? fallback;
 
 export default function EditPost() {
-  const [platform, setPlatform] = useState("");
+  const [integrationId, setIntegrationId] = useState([]);
+  const [integrations, setIntegrations] = useState([]);
   const [title, setTitle] = useState("");
   const [prompt, setPrompt] = useState("");
   const [textContent, setTextContent] = useState("");
@@ -25,9 +28,9 @@ export default function EditPost() {
   const { postId } = useParams();
   const [existingImages, setExistingImages] = useState([]);
   const [existingVideos, setExistingVideos] = useState([]);
-  
   const [deleteImages, setDeleteImages] = useState([]);
   const [deleteVideos, setDeleteVideos] = useState([]);
+
   function formatDateTimeLocal(date) {
     const d = new Date(date);
 
@@ -39,22 +42,39 @@ export default function EditPost() {
 
     return `${year}-${month}-${day}T${hours}:${minutes}`;
   }
+
   useEffect(() => {
     async function loadData() {
       try {
-        const postData = await getPostById(postId);
+        const [postData, integrationData] = await Promise.all([
+          getPostById(postId),
+          getIntegrations(),
+        ]);
+
+        setIntegrations(integrationData);
+
+        setIntegrationId(
+          Array.isArray(postData.integrationId)
+            ? postData.integrationId.map((integration) =>
+                typeof integration === "string"
+                  ? integration
+                  : integration._id
+              )
+            : postData.integrationId
+              ? [postData.integrationId._id]
+              : []
+        );
+
         setExistingImages(postData.image || []);
         setExistingVideos(postData.video || []);
         setTitle(postData.title || "");
         setPrompt(postData.prompt || "");
         setTextContent(postData.textContent || "");
 
-        setPlatform(postData.integrationId.platform);
-
         setScheduleTime(
           postData.scheduleTime
             ? formatDateTimeLocal(postData.scheduleTime)
-            : "",
+            : ""
         );
       } catch (error) {
         toast.error(getErrorMessage(error, "Failed to load post."));
@@ -64,6 +84,7 @@ export default function EditPost() {
 
     loadData();
   }, [postId]);
+
   async function uploadImages() {
     const uploadedImages = [];
 
@@ -78,6 +99,7 @@ export default function EditPost() {
 
     return uploadedImages;
   }
+
   async function uploadVideos() {
     const uploadedVideos = [];
 
@@ -92,18 +114,41 @@ export default function EditPost() {
 
     return uploadedVideos;
   }
+
+  function handleIntegrationChange(id, checked) {
+    setIntegrationId((prev) =>
+      checked
+        ? [...prev, id]
+        : prev.filter((item) => item !== id)
+    );
+  }
+
   async function handleGenerateAI() {
     if (!prompt.trim()) {
       toast.warning("AI prompt is required.");
       return;
     }
 
+    if (integrationId.length === 0) {
+      toast.warning("Please select an integration first.");
+      return;
+    }
+
     try {
       setIsGenerating(true);
 
+      const selectedIntegration = integrations.find(
+        (integration) => integration._id === integrationId[0]
+      );
+
+      if (!selectedIntegration) {
+        toast.warning("Please select a valid integration.");
+        return;
+      }
+
       const data = await generatePost({
         prompt,
-        platform,
+        platform: selectedIntegration.platform,
       });
 
       setTitle(data.title);
@@ -112,24 +157,35 @@ export default function EditPost() {
     } catch (error) {
       console.error(error);
       toast.error(
-        getErrorMessage(error, "Failed to generate AI content."),
+        getErrorMessage(error, "Failed to generate AI content.")
       );
     } finally {
       setIsGenerating(false);
     }
   }
+
   function removeImage(imageId) {
     setDeleteImages((prev) => [...prev, imageId]);
 
-    setExistingImages((prev) => prev.filter((image) => image._id !== imageId));
+    setExistingImages((prev) =>
+      prev.filter((image) => image._id !== imageId)
+    );
   }
 
   function removeVideo(videoId) {
     setDeleteVideos((prev) => [...prev, videoId]);
 
-    setExistingVideos((prev) => prev.filter((video) => video._id !== videoId));
+    setExistingVideos((prev) =>
+      prev.filter((video) => video._id !== videoId)
+    );
   }
+
   async function handleSubmit() {
+    if (integrationId.length === 0) {
+      toast.warning("Please select at least one integration.");
+      return;
+    }
+
     try {
       const [uploadedImages, uploadedVideos] = await Promise.all([
         uploadImages(),
@@ -137,10 +193,13 @@ export default function EditPost() {
       ]);
 
       const fields = {
+        integrationId,
         title,
         prompt,
         textContent,
-        scheduleTime: scheduleTime || new Date().toISOString(),
+        scheduleTime: scheduleTime
+          ? new Date(scheduleTime).toISOString()
+          : new Date().toISOString(),
         image: [...existingImages, ...uploadedImages],
         video: [...existingVideos, ...uploadedVideos],
       };
@@ -165,6 +224,38 @@ export default function EditPost() {
       <h1 className="mb-8 text-3xl font-bold">Edit Post</h1>
 
       <div className="space-y-6">
+        {/* Integrations */}
+        <div className="space-y-2">
+          <Label>Integration</Label>
+
+          <div className="space-y-3 rounded-md border p-3">
+            {integrations.map((integration) => (
+              <div
+                key={integration._id}
+                className="flex items-center gap-3"
+              >
+                <Checkbox
+                  id={integration._id}
+                  checked={integrationId.includes(integration._id)}
+                  onCheckedChange={(checked) =>
+                    handleIntegrationChange(
+                      integration._id,
+                      checked
+                    )
+                  }
+                />
+
+                <Label
+                  htmlFor={integration._id}
+                  className="cursor-pointer font-normal"
+                >
+                  {integration.name} ({integration.platform})
+                </Label>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Title */}
         <div className="space-y-2">
           <Label>Title</Label>
@@ -217,6 +308,7 @@ export default function EditPost() {
             multiple
             onChange={(e) => setImages([...e.target.files])}
           />
+
           {existingImages.length > 0 && (
             <div className="mt-4">
               <Label>Current Images</Label>
@@ -254,6 +346,7 @@ export default function EditPost() {
             multiple
             onChange={(e) => setVideos([...e.target.files])}
           />
+
           {existingVideos.length > 0 && (
             <div className="mt-4">
               <Label>Current Videos</Label>
@@ -289,7 +382,12 @@ export default function EditPost() {
             {isGenerating ? "Generating..." : "Generate with AI"}
           </Button>
 
-          <Button onClick={handleSubmit}>Update Post</Button>
+          <Button
+            onClick={handleSubmit}
+            disabled={integrationId.length === 0}
+          >
+            Update Post
+          </Button>
         </div>
       </div>
     </div>

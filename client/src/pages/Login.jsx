@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Sparkles } from "lucide-react";
 import { GoogleLogin } from "@react-oauth/google";
@@ -22,6 +22,14 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(function showAuthMessage() {
+    const message = sessionStorage.getItem("authMessage");
+    if (message) {
+      sessionStorage.removeItem("authMessage");
+      toast.error(message);
+    }
+  }, []);
 
   async function handleLogin() {
     try {

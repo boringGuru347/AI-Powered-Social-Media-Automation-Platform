@@ -1,21 +1,12 @@
-import { OpenRouter } from "@openrouter/sdk";
+import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-const client = new OpenRouter({
-  apiKey: process.env.OPEN_ROUTER_API_KEY,
-});
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-export const generatePost = async ({ platform, prompt }) => {
-  const completion = await client.chat.send({
-    chatRequest: {
-      model: "poolside/laguna-xs-2.1:free",
-
-      messages: [
-        {
-          role: "system",
-          content: `
+async function generatePost({ platform, prompt }){
+  const systemInstruction = `
 You are an expert social media content writer.
 
 Generate engaging, platform-optimized social media posts.
@@ -31,29 +22,62 @@ Follow these rules carefully:
 7. Generate a concise and relevant title.
 8. Do not explain your reasoning.
 9. Do not mention which tone or length you selected.
-10. Return ONLY valid JSON.
+10. Return ONLY valid JSON adhering to the schema.
+`;
 
-Return exactly:
+  const userContent = `Platform:\n${platform}\n\nUser Prompt:\n${prompt}`;
 
-{
-  "title": "...",
-  "textContent": "..."
-}
-          `,
+  // Use fast, high-throughput gemini-3.5-flash-lite with fallback to gemini-3.8-flash
+  const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+  let lastError;
+
+  for (const model of models) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: userContent }],
+          },
+        ],
+        config: {
+          systemInstruction,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "object",
+            properties: {
+              title: {
+                type: "string",
+                description: "A concise and relevant title for the post",
+              },
+              textContent: {
+                type: "string",
+                description: "The platform-optimized post content",
+              },
+            },
+            required: ["title", "textContent"],
+          },
         },
-        {
-          role: "user",
-          content: `
-Platform:
-${platform}
+      });
 
-User Prompt:
-${prompt}
-          `,
-        },
-      ],
-    },
-  });
+      let rawText = response.text?.trim() || "";
+      if (rawText.startsWith("```")) {
+        rawText = rawText
+          .replace(/^```json\n?/, "")
+          .replace(/^```\n?/, "")
+          .replace(/```$/, "")
+          .trim();
+      }
 
-  return JSON.parse(completion.choices[0].message.content);
+      return JSON.parse(rawText);
+    } catch (err) {
+      lastError = err;
+      console.warn(`[aiServices] Model ${model} error:`, err.message);
+    }
+  }
+
+  throw lastError;
 };
+
+export {generatePost}

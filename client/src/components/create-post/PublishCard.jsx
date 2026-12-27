@@ -1,3 +1,4 @@
+
 import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 
@@ -12,18 +13,12 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export default function PublishCard({
   integrationId,
@@ -69,6 +64,14 @@ export default function PublishCard({
     setScheduleTime(current.toISOString());
   }
 
+  function handleIntegrationChange(id, checked) {
+    setIntegrationId((prev) =>
+      checked
+        ? [...prev, id]
+        : prev.filter((item) => item !== id)
+    );
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -84,25 +87,46 @@ export default function PublishCard({
         <div className="space-y-2">
           <Label>Integration</Label>
 
-          <Select value={integrationId} onValueChange={setIntegrationId}>
-            <SelectTrigger>
-              <SelectValue
-                placeholder={
-                  isLoadingIntegrations
-                    ? "Loading integrations..."
-                    : "Select an integration"
-                }
-              />
-            </SelectTrigger>
-
-            <SelectContent>
+          {isLoadingIntegrations ? (
+            <p className="text-sm text-muted-foreground">
+              Loading integrations...
+            </p>
+          ) : integrations.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No integrations available.
+            </p>
+          ) : (
+            <div className="space-y-3 rounded-md border p-3">
               {integrations.map((integration) => (
-                <SelectItem key={integration._id} value={integration._id}>
-                  {integration.name} ({integration.platform})
-                </SelectItem>
+                <div
+                  key={integration._id}
+                  className="flex items-center gap-3"
+                >
+                  <Checkbox
+                    id={integration._id}
+                    checked={integrationId.includes(integration._id)}
+                    onCheckedChange={(checked) =>
+                      handleIntegrationChange(
+                        integration._id,
+                        checked
+                      )
+                    }
+                  />
+
+                  <Label
+                    htmlFor={integration._id}
+                    className="cursor-pointer font-normal"
+                  >
+                    {integration.name} ({integration.platform})
+                  </Label>
+                </div>
               ))}
-            </SelectContent>
-          </Select>
+            </div>
+          )}
+
+          <p className="text-xs text-muted-foreground">
+            {integrationId.length} integration(s) selected
+          </p>
         </div>
 
         {/* Date */}
@@ -138,7 +162,7 @@ export default function PublishCard({
             value={
               date
                 ? `${String(date.getHours()).padStart(2, "0")}:${String(
-                    date.getMinutes(),
+                    date.getMinutes()
                   ).padStart(2, "0")}`
                 : ""
             }
@@ -146,7 +170,11 @@ export default function PublishCard({
           />
         </div>
 
-        <Button className="w-full" onClick={handleSubmit} disabled={isCreating}>
+        <Button
+          className="w-full"
+          onClick={handleSubmit}
+          disabled={isCreating || integrationId.length === 0}
+        >
           {isCreating ? "Creating..." : "Create Post"}
         </Button>
       </CardContent>

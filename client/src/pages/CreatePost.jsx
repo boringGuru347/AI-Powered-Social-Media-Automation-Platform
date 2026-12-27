@@ -1,6 +1,5 @@
 import PublishCard from "@/components/create-post/PublishCard";
-import { useState } from "react";
-import { useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getIntegrations } from "@/services/integrationService";
 import { uploadMedia } from "@/services/uploadService.js";
 import { createPost } from "@/services/postService.js";
@@ -13,8 +12,10 @@ import { toast } from "sonner";
 
 const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message ?? fallback;
+
+
 export default function CreatePost() {
-  const [integrationId, setIntegrationId] = useState(undefined);
+  const [integrationId, setIntegrationId] = useState([]);
   const [title, setTitle] = useState("");
   const [prompt, setPrompt] = useState("");
   const [textContent, setTextContent] = useState("");
@@ -26,6 +27,7 @@ export default function CreatePost() {
   const [isCreating, setIsCreating] = useState(false);
   const [isLoadingIntegrations, setIsLoadingIntegrations] = useState(true);
   const navigate = useNavigate();
+  const idempotencyKeyRef = useRef(crypto.randomUUID());
   useEffect(() => {
     async function fetchIntegrations() {
       setIsLoadingIntegrations(true);
@@ -73,10 +75,10 @@ export default function CreatePost() {
     return uploadedVideos;
   }
   async function handleGenerateAI() {
-    if (!integrationId) {
-      toast.warning("Please select an integration first.");
-      return;
-    }
+if (integrationId.length === 0) {
+  toast.warning("Please select at least one integration.");
+  return;
+}
 
     if (!prompt.trim()) {
       toast.warning("AI prompt is required.");
@@ -87,7 +89,7 @@ export default function CreatePost() {
       setIsGenerating(true);
 
       const selectedIntegration = integrations.find(
-        (integration) => integration._id === integrationId,
+        (integration) => integration._id === integrationId[0],
       );
 
       if (!selectedIntegration) {
@@ -149,9 +151,10 @@ export default function CreatePost() {
         video: uploadedVideos,
       };
 
-      const response = await createPost(payload);
+      const response = await createPost(payload, idempotencyKeyRef.current);
+      idempotencyKeyRef.current = crypto.randomUUID();
       toast.success("Post created successfully.");
-      setIntegrationId(undefined);
+      setIntegrationId([]);
       setTitle("");
       setPrompt("");
       setTextContent("");

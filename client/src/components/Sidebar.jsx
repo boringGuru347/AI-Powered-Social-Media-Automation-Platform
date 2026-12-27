@@ -7,9 +7,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LayoutDashboard, FileText, SquarePen, Plug } from "lucide-react";
+import { LayoutDashboard, FileText, SquarePen, Plug, Sparkles, LogOut } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { logout } from "@/services/authService";
 import { toast } from "sonner";
 const links = [
   {
@@ -28,6 +29,11 @@ const links = [
     icon: SquarePen,
   },
   {
+    name: "Brand Thread",
+    path: "/brand-thread",
+    icon: Sparkles,
+  },
+  {
     name: "Integrations",
     path: "/integrations",
     icon: Plug,
@@ -37,10 +43,26 @@ const links = [
 export default function Sidebar() {
   const { user, saveAuth } = useAuth();
   const navigate = useNavigate();
-  function handleLogout() {
+  async function handleLogout() {
+    let sessionExpired = false;
+
+    try {
+      await logout();
+    } catch (error) {
+      if (error.response && error.response.status === 401) {
+        sessionExpired = true;
+      }
+      console.error(error);
+    }
+
     saveAuth(null, null);
     navigate("/");
-    toast.success("Logged out successfully.");
+
+    if (sessionExpired) {
+      toast.error("Please log in again.");
+    } else {
+      toast.success("Logged out successfully.");
+    }
   }
   return (
     <aside className="sticky top-0 flex h-screen w-64 flex-col bg-background">
@@ -108,6 +130,18 @@ export default function Sidebar() {
             );
           })}
         </nav>
+      </div>
+
+      {/* Logout Button */}
+      <div className="p-4">
+        <Button
+          variant="ghost"
+          onClick={handleLogout}
+          className="h-12 w-full justify-start gap-3 rounded-xl px-3 text-sm text-foreground/85 hover:bg-destructive/10 hover:text-destructive"
+        >
+          <LogOut className="h-5 w-5" />
+          <span className="font-medium">Logout</span>
+        </Button>
       </div>
     </aside>
   );

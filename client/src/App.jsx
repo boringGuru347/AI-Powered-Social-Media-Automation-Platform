@@ -8,6 +8,7 @@ import Integrations from "./pages/Integrations";
 import DashboardLayout from "./layouts/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import EditPost from "./pages/EditPost";
+import BrandThreadGenerator from "./pages/BrandThreadGenerator";
 import { Toaster } from "@/components/ui/sonner";
 
 
@@ -57,6 +58,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <Integrations />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/brand-thread"
+            element={
+              <ProtectedRoute>
+                <BrandThreadGenerator />
               </ProtectedRoute>
             }
           />
